@@ -158,6 +158,14 @@ config TPM2_TIS_SANDBOX
 	  such as basic configuration, PCR extension and PCR read. Extended
 	  functionalities are not implemented.
 
+config TPM2_SPI_SANDBOX
+	bool "Enable sandbox TPM SPI emulator"
+	depends on TPM_V2 && SANDBOX && DM_SPI
+	help
+	  This driver emulates a TPM connected via SPI for sandbox testing.
+	  It implements the TPM TIS SPI protocol and can be used to test
+	  wolfTPM SPI HAL code without physical hardware.
+
 config TPM2_TIS_SPI
 	bool "Enable support for TPMv2.x SPI chips"
 	depends on TPM_V2 && DM_SPI
@@ -199,6 +207,58 @@ config TPM2_EVENT_LOG_SIZE
 	  Define the size of the EventLog. Note that this is going to be
 	  allocated twice. One for the eventlog it self and one for the
 	  configuration table that is required from the TCG2 spec
+
+config TPM_AUTODETECT
+	bool "wolfTPM auto-detect TPM chip (for swtpm/QEMU)"
+	depends on TPM_V2 && TPM_WOLF
+	help
+	  Enable wolfTPM chip auto-detection instead of using a specific
+	  chip type (SLB9670/SLB9672/SLB9673). Use this for swtpm/QEMU testing
+	  where no specific hardware chip is present.
+
+config WOLFTPM_LINUX_DEV
+	bool "Use device-level TPM interface (bypass wolfTPM TIS layer)"
+	depends on TPM_V2 && TPM_WOLF
+	default y
+	help
+	  Enable wolfTPM to use the underlying TPM driver instead of its own
+	  TIS (TPM Interface Specification) layer. On U-Boot, this uses the
+	  U-Boot TPM driver model (tpm_xfer). On Linux, this uses /dev/tpm0.
+	  This is the recommended setting for U-Boot.
+
+choice
+	prompt "wolfTPM TPM chip"
+	depends on TPM_V2 && TPM_WOLF && !TPM_AUTODETECT
+	default WOLFTPM_SLB9672
+	help
+	  Select the Infineon TPM wolfTPM is built for. This sets the chip
+	  defaults (SPI clock limit, key sizes) and which firmware upgrade
+	  commands are available.
+
+config WOLFTPM_SLB9670
+	bool "Infineon SLB9670"
+	help
+	  Infineon OPTIGA SLB9670 (also SLI9670 and SLM9670) on SPI.
+	  wolfTPM has no firmware upgrade support for this chip.
+
+config WOLFTPM_SLB9672
+	bool "Infineon SLB9672"
+	help
+	  Infineon OPTIGA SLB9672 on SPI.
+
+config WOLFTPM_SLB9673
+	bool "Infineon SLB9673"
+	help
+	  Infineon OPTIGA SLB9673 on I2C.
+
+endchoice
+
+config WOLFTPM_FIRMWARE_UPGRADE
+	bool "Enable firmware upgrade support for wolfTPM"
+	depends on TPM_V2 && TPM_WOLF && !WOLFTPM_SLB9670
+	help
+	  Enable the Infineon SLB9672/SLB9673 firmware upgrade commands
+	  (tpm2 firmware_update and firmware_cancel).
 
 endif # TPM_V2
 

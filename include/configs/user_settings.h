@@ -27,16 +27,20 @@ extern "C" {
  * =========================================================================
  *
  * CONFIG_TPM_AUTODETECT: For swtpm/QEMU testing (no specific chip)
- * !CONFIG_TPM_AUTODETECT: For real hardware (SLB9672/SLB9673)
+ * !CONFIG_TPM_AUTODETECT: For real hardware, chip from Kconfig
  */
 #ifdef CONFIG_TPM_AUTODETECT
 	#define WOLFTPM_AUTODETECT
+#elif defined(CONFIG_WOLFTPM_SLB9670)
+	#define WOLFTPM_SLB9670
+#elif defined(CONFIG_WOLFTPM_SLB9673)
+	#define WOLFTPM_SLB9673
 #else
-	/* Real hardware - Infineon SLB9672/SLB9673
-	 * Firmware upgrade only supported by these chips */
-	#define WOLFTPM_FIRMWARE_UPGRADE
 	#define WOLFTPM_SLB9672
-	/* #define WOLFTPM_SLB9673 */
+#endif
+
+#ifdef CONFIG_WOLFTPM_FIRMWARE_UPGRADE
+	#define WOLFTPM_FIRMWARE_UPGRADE
 #endif
 
 /* Include delay.h and types.h for
@@ -55,19 +59,19 @@ extern "C" {
 #define WOLFTPM2_NO_WOLFCRYPT
 
 /* =========================================================================
- * TPM Communication Mode Selection (Auto-detected based on chip type)
+ * TPM Communication Mode Selection (CONFIG_WOLFTPM_LINUX_DEV)
  * =========================================================================
  *
- * For real SPI hardware (SLB9672/SLB9673):
+ * !CONFIG_WOLFTPM_LINUX_DEV (real SPI hardware):
  *   - Uses wolfTPM's native TIS layer with raw SPI via tpm_io_uboot.c
  *   - Requires CONFIG_SPI and CONFIG_DM_SPI enabled in U-Boot
  *
- * For swtpm/QEMU testing (no specific chip defined):
+ * CONFIG_WOLFTPM_LINUX_DEV (swtpm/QEMU or a U-Boot TPM driver):
  *   - Uses WOLFTPM_LINUX_DEV mode with U-Boot's TPM driver (tpm_xfer())
  *   - Works with MMIO-based TPM via tpm2_tis_mmio.c
  */
 
-#if defined(WOLFTPM_SLB9672) || defined(WOLFTPM_SLB9673)
+#ifndef CONFIG_WOLFTPM_LINUX_DEV
 	/* Real SPI hardware - use native wolfTPM TIS with raw SPI */
 	/* WOLFTPM_LINUX_DEV is NOT defined */
 	#define WOLFTPM_EXAMPLE_HAL
