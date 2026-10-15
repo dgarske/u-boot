@@ -19,6 +19,13 @@
 #include <test/test.h>
 #include <test/ut.h>
 
+/* The sandbox SPI TPM emulator answers every command with a bare success */
+static bool wolftpm_spi_emul(void)
+{
+	return IS_ENABLED(CONFIG_SANDBOX) &&
+	       !IS_ENABLED(CONFIG_WOLFTPM_LINUX_DEV);
+}
+
 /**
  * Test wolfTPM autostart command
  *
@@ -203,6 +210,10 @@ CMD_TEST(cmd_test_wolftpm_caps, 0);
  */
 static int cmd_test_wolftpm_clear(struct unit_test_state *uts)
 {
+	/* The sandbox SPI TPM emulator answers Clear without a session area */
+	if (wolftpm_spi_emul())
+		return -EAGAIN;
+
 	/* First autostart to ensure TPM is ready */
 	ut_assertok(run_command("tpm2 autostart", 0));
 
@@ -220,6 +231,10 @@ CMD_TEST(cmd_test_wolftpm_clear, 0);
  */
 static int cmd_test_wolftpm_pcr_read(struct unit_test_state *uts)
 {
+	/* The sandbox TPM emulator returns a simplified PCR_Read response */
+	if (IS_ENABLED(CONFIG_SANDBOX))
+		return -EAGAIN;
+
 	/* First autostart to ensure TPM is ready */
 	ut_assertok(run_command("tpm2 autostart", 0));
 
@@ -237,6 +252,10 @@ CMD_TEST(cmd_test_wolftpm_pcr_read, 0);
  */
 static int cmd_test_wolftpm_pcr_extend(struct unit_test_state *uts)
 {
+	/* The sandbox SPI TPM emulator answers PCR_Extend without a session area */
+	if (wolftpm_spi_emul())
+		return -EAGAIN;
+
 	/* First autostart to ensure TPM is ready */
 	ut_assertok(run_command("tpm2 autostart", 0));
 
@@ -277,6 +296,10 @@ CMD_TEST(cmd_test_wolftpm_pcr_print, 0);
  */
 static int cmd_test_wolftpm_pcr_allocate(struct unit_test_state *uts)
 {
+	/* The sandbox TPM emulator does not implement PCR_Allocate */
+	if (IS_ENABLED(CONFIG_SANDBOX))
+		return -EAGAIN;
+
 	/* First autostart to ensure TPM is ready */
 	ut_assertok(run_command("tpm2 autostart", 0));
 
@@ -294,6 +317,10 @@ CMD_TEST(cmd_test_wolftpm_pcr_allocate, 0);
  */
 static int cmd_test_wolftpm_dam_reset(struct unit_test_state *uts)
 {
+	/* The sandbox TPM emulator does not implement DictionaryAttackLockReset */
+	if (IS_ENABLED(CONFIG_SANDBOX))
+		return -EAGAIN;
+
 	/* First autostart to ensure TPM is ready */
 	ut_assertok(run_command("tpm2 autostart", 0));
 
@@ -311,6 +338,13 @@ CMD_TEST(cmd_test_wolftpm_dam_reset, 0);
  */
 static int cmd_test_wolftpm_dam_parameters(struct unit_test_state *uts)
 {
+	/*
+	 * The sandbox SPI TPM emulator answers DictionaryAttackParameters
+	 * without a session area
+	 */
+	if (wolftpm_spi_emul())
+		return -EAGAIN;
+
 	/* First autostart to ensure TPM is ready */
 	ut_assertok(run_command("tpm2 autostart", 0));
 
