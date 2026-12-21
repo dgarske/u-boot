@@ -281,6 +281,7 @@ F:	drivers/mmc/bcm2835_sdhci.c
 F:	drivers/mmc/bcm2835_sdhost.c
 F:	drivers/serial/serial_bcm283x_mu.c
 F:	drivers/serial/serial_bcm283x_pl011.c
+F:	drivers/spi/bcm2835_spi.c
 F:	drivers/video/bcm2835.c
 F:	include/dm/platform_data/serial_bcm283x_mu.h
 F:	drivers/pinctrl/broadcom/
@@ -1764,6 +1765,24 @@ F:	cmd/tpm*
 F:	drivers/tpm/
 F:	include/tpm*
 F:	lib/tpm*
+
+TPM WOLFTPM
+M:	David Garske <david@wolfssl.com>
+S:	Maintained
+W:	https://www.wolfssl.com/products/wolftpm/
+F:	README.wolftpm.md
+F:	cmd/native_tpm2.c
+F:	cmd/wolftpm.c
+F:	doc/usage/cmd/wolftpm.rst
+F:	drivers/tpm/tpm_spi_sandbox.c
+F:	drivers/tpm/wolftpm_common.c
+F:	include/configs/user_settings.h
+F:	include/wolftpm.h
+F:	lib/wolftpm.c
+F:	lib/wolftpm/
+F:	test/cmd/wolftpm.c
+F:	test/py/tests/test_wolftpm.py
+F:	tools/wolftpm-qemu-swtpm.sh
 
 TQ-SYSTEMS
 L:	u-boot@ew.tq-group.com
